@@ -40,10 +40,9 @@ include:
 
   # --- The code that identifies the row -----------------------------------
 
-  # What was done. Source OPCS-4 or SNOMED coding plus standard-vocabulary
-  # codings added downstream; `is_source` true on the original.
-  # code  struct { coding: [ {system: string, code: string, display: string,
-  #                          is_source: boolean} ] }
+  # What was done. The source OPCS-4 or SNOMED coding; standard codings come
+  # from the concept map.
+  # code  struct {system: string, code: string}
   Procedure.code:
     exclude:
       Procedure.code.text: >
@@ -52,10 +51,9 @@ include:
   # --- Body site ----------------------------------------------------------
 
   # Where on the body - multiple locations capturable.
-  # bodysite  array [ { coding: [ {system: string, code: string,
-  #                                display: string, is_source: boolean} ] } ]
+  # bodysite  array [ {system: string, code: string} ]
   Procedure.bodySite:
-    key: [coding]
+    key: [system, code]
     exclude:
       Procedure.bodySite.text: >
         rendered term; the coding carries the meaning

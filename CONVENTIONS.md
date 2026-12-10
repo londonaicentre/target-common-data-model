@@ -33,7 +33,7 @@ Generation runs in two stages.
               |  stage 2   scripts/generate_linkml.py
               v
     cdm/<Resource>.yaml   (LinkML)
-    cdm/datatypes.yaml    Coding and CodeableConcept, shared (§4)
+    cdm/datatypes.yaml    Coding, CodeableConcept and InternalConcept, shared (§4)
 
 A schema is generated from a resource only where `config/resources/<Resource>.yaml` exists. The config file is therefore the opt-in.
 
@@ -216,7 +216,7 @@ In practice:
 
 - Name the direct path that carries the values required.
 - Similarly, prefer a promoted scalar to a structure the consumer must dig through, especially if the structure has no affinity to source data, or carries no extra information.
-- Name a `CodeableConcept` whole and `exclude` its `.text`, rather than naming its `.coding` array, so every coded concept has the same `{coding[]}` shape. The generator rejects a whitelisted `.coding` array beneath a `CodeableConcept`; `.coding[0]` is still allowed to take a single coding.
+- Name a `CodeableConcept` whole and `exclude` its `.text`, rather than naming its `.coding` array, so every coded concept takes a shared shape - `{system, code}` when unbound, `{coding[]}` when bound (§4). The generator rejects a whitelisted `.coding` array beneath a `CodeableConcept`; `.coding[0]` is still allowed to take a single coding.
 - Watch what sits beneath the path, not just the path. A `0..1` element can still hold arrays below it. Do not name a path whose shape you have not looked at in `build/expanded/<Resource>.yaml`! Trim what is not wanted with `exclude`.
 
 ## Global conventions
@@ -286,7 +286,7 @@ The name carries the full path even where the field was promoted from deep in th
 Everything **under** the field keeps its FHIR name, unchanged. The whitelisted path is the field; its contents are that element's own structure.
 
     Encounter.period            -> period {start, end}
-    Condition.code              -> code {coding [ {system, code, display, is_source} ]}
+    Condition.code              -> code {system, code}
     Patient.address             -> address [ {use, line, city, postalCode} ]
 
 So naming a deeper path is how a value is lifted out of a structure and given a name of its own:
@@ -300,6 +300,14 @@ Every slot carries `fhir_path` and `fhir_type`, and inherits the constraints of 
 
     Coding             {system, code, display, is_source}
     CodeableConcept    {coding [Coding]}
+    InternalConcept    {system, code}
+
+**Internal concepts.** A `CodeableConcept` with no binding declared (§12) - one whose codes are not drawn from an enum - is an `InternalConcept`: the source system's own coding, and nothing else. Standard codings (SNOMED, LOINC, ...) are not carried on the row; they are joined on `{system, code}` through a separate, time-versioned concept map, so local codes can land now and be standardised later:
+
+    Condition.code              -> code {system, code}
+    Location.type               -> type [ {system, code} ]     key: [system, code]
+
+A bound `CodeableConcept` keeps the `{coding [...]}` shape below, since its codes are checked against an enum.
 
 A bound `code` (§12) narrows the shared class in a subclass named after its vocabulary, the enum name less `Enum`. Every field bound to that vocabulary shares the subclass, across resources:
 
@@ -340,7 +348,9 @@ Nesting is bounded by the path, not by a rule: a field can only be as deep as th
 
 Every `Coding` that is included gets an `is_source` flag: the coding that came from the source system has `is_source` true, and a downstream mapping step adds standard-vocabulary codings with `is_source` false. Exactly one true per array. **`is_source` is a custom field, not native to FHIR.**
 
-    Condition.code                -> code {coding [ {system, code, display, is_source} ]}
+An `InternalConcept` (§4) carries no `is_source`: it holds only the source coding, so the flag would always be true.
+
+    Condition.clinicalStatus      -> clinicalstatus {coding [ {system, code, display, is_source} ]}
     Encounter.type                -> type [ {coding [ {system, code, display, is_source} ]} ]
     Encounter.diagnosis           -> diagnosis [ {..., use {coding [ {..., is_source} ]}} ]
                                      a coding inside an array is still a coding

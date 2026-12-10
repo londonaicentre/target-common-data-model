@@ -44,10 +44,9 @@ include:
   # --- Classification -----------------------------------------------------
 
   # What kind of episode - GP registration vs a specialist care episode.
-  # type  array [ { coding: [ {system: string, code: string,
-  #                            display: string, is_source: boolean} ] } ]
+  # type  array [ {system: string, code: string} ]
   EpisodeOfCare.type:
-    key: [coding]
+    key: [system, code]
     exclude:
       EpisodeOfCare.type.text: >
         rendered term; the coding carries the meaning

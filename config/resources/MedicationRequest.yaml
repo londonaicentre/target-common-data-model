@@ -22,11 +22,10 @@ include:
 
   # --- What was requested ------------------------------------------------
 
-  # The drug. Source dm+d coding plus standard-vocabulary codings added
-  # downstream; `is_source` true on the original.
+  # The drug. The source dm+d coding; standard codings come from the
+  # concept map.
   # medicationcodeableconcept
-  #     struct { coding: [ {system: string, code: string, display: string,
-  #                          is_source: boolean} ] }
+  #     struct {system: string, code: string}
   MedicationRequest.medicationCodeableConcept:
     exclude:
       MedicationRequest.medicationCodeableConcept.text: >
@@ -65,8 +64,7 @@ include:
   # terminology server.
   # dosageinstruction_asneededboolean  boolean
   # dosageinstruction_asneededcodeableconcept
-  #     struct { coding: [ {system: string, code: string, display: string,
-  #                          is_source: boolean} ] }
+  #     struct {system: string, code: string}
   MedicationRequest.dosageInstruction[0].asNeededBoolean:
   MedicationRequest.dosageInstruction[0].asNeededCodeableConcept:
     exclude:
