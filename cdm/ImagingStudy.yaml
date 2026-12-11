@@ -144,14 +144,14 @@ classes:
           fhir_type: Coding
           key_fields: system, code
       procedurecode:
-        range: CodeableConcept
+        range: InternalConcept
         multivalued: true
         inlined_as_list: true
         description: The performed procedure code
         annotations:
           fhir_path: ImagingStudy.procedureCode
           fhir_type: CodeableConcept
-          key_fields: coding
+          key_fields: system, code
       description:
         range: string
         description: Institution-generated description

@@ -125,20 +125,20 @@ classes:
           fhir_path: Procedure.performedPeriod
           fhir_type: Period
       code:
-        range: CodeableConcept
+        range: InternalConcept
         description: Identification of the procedure
         annotations:
           fhir_path: Procedure.code
           fhir_type: CodeableConcept
       bodysite:
-        range: CodeableConcept
+        range: InternalConcept
         multivalued: true
         inlined_as_list: true
         description: Target body sites
         annotations:
           fhir_path: Procedure.bodySite
           fhir_type: CodeableConcept
-          key_fields: coding
+          key_fields: system, code
       identifier:
         range: ProcedureIdentifier
         multivalued: true

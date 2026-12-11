@@ -98,7 +98,7 @@ classes:
           binding_strength: required
           binding_source: fhir
       medicationcodeableconcept:
-        range: CodeableConcept
+        range: InternalConcept
         required: true
         description: What medication was taken
         annotations:
@@ -158,7 +158,7 @@ classes:
           fhir_path: MedicationStatement.dosage.asNeededBoolean
           fhir_type: boolean
       dosage_asneededcodeableconcept:
-        range: CodeableConcept
+        range: InternalConcept
         description: Take "as needed" (for x)
         annotations:
           fhir_path: MedicationStatement.dosage.asNeededCodeableConcept

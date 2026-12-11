@@ -93,7 +93,7 @@ classes:
           binding_strength: required
           binding_source: fhir
       type:
-        range: CodeableConcept
+        range: InternalConcept
         description: Kind of material that forms the specimen
         annotations:
           fhir_path: Specimen.type
@@ -126,7 +126,7 @@ classes:
           fhir_path: Specimen.receivedTime
           fhir_type: dateTime
       collection_bodysite:
-        range: CodeableConcept
+        range: InternalConcept
         description: Anatomical collection site
         annotations:
           fhir_path: Specimen.collection.bodySite
