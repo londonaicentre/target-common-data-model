@@ -457,7 +457,18 @@ Note that `binding_source: local` is a plain vocabulary term alongside `fhir` an
 
 ---
 
-# Post-generation checks
+# Extension tables
+
+Some CDM tables have a grain no FHIR profile defines - e.g. `observation_microbiology`, one row per isolate beneath a parent culture Observation. A config whitelist cannot produce these, so each is a **hand-authored** LinkML schema in `cdm/extensions/`. That directory is the one part of `cdm/` written by hand; everything at the top level is still generated.
+
+An extension schema imports the generated schemas it needs (`../enums`, `../datatypes`, `../Observation`) and follows the same slot conventions, so the downstream generators read it like any other: the SQLMesh contract, the SQL `MODEL` block, the dbt contract and the ERD all come from it.
+
+- Name the table with a `table_name` annotation on the class (`observation_microbiology`). Without it the table is the class name lowercased.
+- Annotate each column with `fhir_path` / `fhir_type` (and `value_set`, `key_fields` where they apply), as the generated schemas do.
+- A Reference is a slot whose range is the target class, with `inlined: false` and a `fk_target` annotation (§10).
+- Use the shared datatypes (§4) - e.g. `range: InternalConcept` - rather than redefining them.
+
+---
 
 **Every whitelisted path must exist in the expanded tree.**
 

@@ -789,7 +789,7 @@ Table condition {
   clinicalstatus "object(coding array(object(system varchar, code varchar, display varchar, is_source boolean)))" [note: 'active | recurrence | relapse | inactive | remission | resolved | ConditionClinicalCodeableConcept | fhir_path: Condition.clinicalStatus | fhir_type: CodeableConcept']
   verificationstatus "object(coding array(object(system varchar, code varchar, display varchar, is_source boolean)))" [note: 'unconfirmed | provisional | differential | confirmed | refuted | entered-in-error | ConditionVerStatusCodeableConcept | fhir_path: Condition.verificationStatus | fhir_type: CodeableConcept']
   category "array(object(coding array(object(system varchar, code varchar, display varchar, is_source boolean))))" [note: 'problem-list-item | encounter-diagnosis | ConditionCategoryCodeableConcept[] - key: coding | fhir_path: Condition.category | fhir_type: CodeableConcept']
-  code "object(coding array(object(system varchar, code varchar, display varchar, is_source boolean)))" [note: 'Identification of the condition, problem or diagnosis | CodeableConcept | fhir_path: Condition.code | fhir_type: CodeableConcept']
+  code "object(system varchar, code varchar)" [note: 'Identification of the condition, problem or diagnosis | InternalConcept | fhir_path: Condition.code | fhir_type: CodeableConcept']
   note_text varchar [note: 'The annotation - text content (as markdown) | fhir_path: Condition.note.text | fhir_type: markdown']
 
   Note: 'One row per Condition resource.'
@@ -845,7 +845,7 @@ Table episodeofcare {
   patient_id varchar [not null, note: 'The patient who is the focus of this episode of care | fhir_path: EpisodeOfCare.patient | fhir_type: Reference']
   managingorganization_id varchar [note: 'Organization that assumes care | fhir_path: EpisodeOfCare.managingOrganization | fhir_type: Reference']
   period "object(start timestamp_ntz, end timestamp_ntz)" [note: 'Interval during responsibility is assumed | EpisodeOfCarePeriod | fhir_path: EpisodeOfCare.period | fhir_type: Period']
-  type "array(object(coding array(object(system varchar, code varchar, display varchar, is_source boolean))))" [note: 'Type/class - e.g. specialist referral, disease management | CodeableConcept[] - key: coding | fhir_path: EpisodeOfCare.type | fhir_type: CodeableConcept']
+  type "array(object(system varchar, code varchar))" [note: 'Type/class - e.g. specialist referral, disease management | InternalConcept[] - key: system, code | fhir_path: EpisodeOfCare.type | fhir_type: CodeableConcept']
   identifier "array(object(system varchar, value varchar))" [note: 'Business Identifier(s) relevant for this EpisodeOfCare | EpisodeOfCareIdentifier[] - key: system, value | fhir_path: EpisodeOfCare.identifier | fhir_type: Identifier']
 
   Note: 'One row per EpisodeOfCare resource.'
@@ -857,7 +857,7 @@ Table imagingstudy {
   meta_last_updated timestamp_ntz [note: 'When the resource version last changed. | fhir_path: ImagingStudy.meta.lastUpdated | fhir_type: instant']
   status ImagingstudyStatusEnum [not null, note: 'registered | available | cancelled | entered-in-error | unknown | fhir_path: ImagingStudy.status | fhir_type: code | value_set: http://hl7.org/fhir/ValueSet/imagingstudy-status']
   modality "array(object(system varchar, code varchar, display varchar, is_source boolean))" [note: 'All series modality if actual acquisition modalities | ImagingModalityCoding[] - key: system, code | fhir_path: ImagingStudy.modality | fhir_type: Coding']
-  procedurecode "array(object(coding array(object(system varchar, code varchar, display varchar, is_source boolean))))" [note: 'The performed procedure code | CodeableConcept[] - key: coding | fhir_path: ImagingStudy.procedureCode | fhir_type: CodeableConcept']
+  procedurecode "array(object(system varchar, code varchar))" [note: 'The performed procedure code | InternalConcept[] - key: system, code | fhir_path: ImagingStudy.procedureCode | fhir_type: CodeableConcept']
   description varchar [note: 'Institution-generated description | fhir_path: ImagingStudy.description | fhir_type: string']
   subject_id varchar [not null, note: 'Who or what is the subject of the study | fhir_path: ImagingStudy.subject | fhir_type: Reference']
   encounter_id varchar [note: 'Encounter with which this imaging study is associated | fhir_path: ImagingStudy.encounter | fhir_type: Reference']
@@ -879,7 +879,7 @@ Table location {
   status LocationStatusEnum [note: 'active | suspended | inactive | fhir_path: Location.status | fhir_type: code | value_set: http://hl7.org/fhir/ValueSet/location-status']
   identifier_odssitecode_value varchar [not null, note: 'The value that is unique | fhir_path: Location.identifier:odsSiteCode.value | fhir_type: string']
   name varchar [note: 'Name of the location as used by humans | fhir_path: Location.name | fhir_type: string']
-  type "array(object(coding array(object(system varchar, code varchar, display varchar, is_source boolean))))" [note: 'Type of function performed | CodeableConcept[] - key: coding | fhir_path: Location.type | fhir_type: CodeableConcept']
+  type "array(object(system varchar, code varchar))" [note: 'Type of function performed | InternalConcept[] - key: system, code | fhir_path: Location.type | fhir_type: CodeableConcept']
   physicaltype "object(coding array(object(system varchar, code varchar, display varchar, is_source boolean)))" [note: 'Physical form of the location | LocationPhysicalTypeCodeableConcept | fhir_path: Location.physicalType | fhir_type: CodeableConcept']
   partof_id varchar [note: 'Another Location this one is physically a part of | fhir_path: Location.partOf | fhir_type: Reference']
   managingorganization_id varchar [note: 'Organization responsible for provisioning and upkeep | fhir_path: Location.managingOrganization | fhir_type: Reference']
@@ -893,7 +893,7 @@ Table medicationadministration {
   meta_source varchar [note: 'Identifies where the resource comes from. | fhir_path: MedicationAdministration.meta.source | fhir_type: uri']
   meta_last_updated timestamp_ntz [note: 'When the resource version last changed. | fhir_path: MedicationAdministration.meta.lastUpdated | fhir_type: instant']
   status MedicationAdminStatusEnum [not null, note: 'in-progress | not-done | on-hold | completed | entered-in-error | stopped | unknown | fhir_path: MedicationAdministration.status | fhir_type: code | value_set: http://hl7.org/fhir/ValueSet/medication-admin-status']
-  medicationcodeableconcept "object(coding array(object(system varchar, code varchar, display varchar, is_source boolean)))" [not null, note: 'What was administered | CodeableConcept | fhir_path: MedicationAdministration.medicationCodeableConcept | fhir_type: CodeableConcept']
+  medicationcodeableconcept "object(system varchar, code varchar)" [not null, note: 'What was administered | InternalConcept | fhir_path: MedicationAdministration.medicationCodeableConcept | fhir_type: CodeableConcept']
   subject_id varchar [not null, note: 'Who received medication | fhir_path: MedicationAdministration.subject | fhir_type: Reference']
   context_id varchar [note: 'Encounter or Episode of Care administered as part of | fhir_path: MedicationAdministration.context | fhir_type: Reference']
   request_id varchar [note: 'Request administration performed against | fhir_path: MedicationAdministration.request | fhir_type: Reference']
@@ -920,14 +920,14 @@ Table medicationrequest {
   meta_source varchar [note: 'Identifies where the resource comes from. | fhir_path: MedicationRequest.meta.source | fhir_type: uri']
   meta_last_updated timestamp_ntz [note: 'When the resource version last changed. | fhir_path: MedicationRequest.meta.lastUpdated | fhir_type: instant']
   status MedicationrequestStatusEnum [not null, note: 'active | on-hold | cancelled | completed | entered-in-error | stopped | draft | unknown | fhir_path: MedicationRequest.status | fhir_type: code | value_set: http://hl7.org/fhir/ValueSet/medicationrequest-status']
-  medicationcodeableconcept "object(coding array(object(system varchar, code varchar, display varchar, is_source boolean)))" [not null, note: 'Medication to be taken | CodeableConcept | fhir_path: MedicationRequest.medicationCodeableConcept | fhir_type: CodeableConcept']
+  medicationcodeableconcept "object(system varchar, code varchar)" [not null, note: 'Medication to be taken | InternalConcept | fhir_path: MedicationRequest.medicationCodeableConcept | fhir_type: CodeableConcept']
   subject_id varchar [not null, note: 'Who or group medication request is for | fhir_path: MedicationRequest.subject | fhir_type: Reference']
   encounter_id varchar [note: 'Encounter created as part of encounter/admission/stay | fhir_path: MedicationRequest.encounter | fhir_type: Reference']
   authoredon timestamp_ntz [note: 'When request was initially authored | fhir_path: MedicationRequest.authoredOn | fhir_type: dateTime']
   dosageinstruction_text varchar [note: 'Free text dosage instructions e.g. SIG | fhir_path: MedicationRequest.dosageInstruction.text | fhir_type: string']
   dosageinstruction_patientinstruction varchar [note: 'Patient or consumer oriented instructions | fhir_path: MedicationRequest.dosageInstruction.patientInstruction | fhir_type: string']
   dosageinstruction_asneededboolean boolean [note: 'Take "as needed" (for x) | fhir_path: MedicationRequest.dosageInstruction.asNeededBoolean | fhir_type: boolean']
-  dosageinstruction_asneededcodeableconcept "object(coding array(object(system varchar, code varchar, display varchar, is_source boolean)))" [note: 'Take "as needed" (for x) | CodeableConcept | fhir_path: MedicationRequest.dosageInstruction.asNeededCodeableConcept | fhir_type: CodeableConcept']
+  dosageinstruction_asneededcodeableconcept "object(system varchar, code varchar)" [note: 'Take "as needed" (for x) | InternalConcept | fhir_path: MedicationRequest.dosageInstruction.asNeededCodeableConcept | fhir_type: CodeableConcept']
   dosageinstruction_route "object(coding array(object(system varchar, code varchar, display varchar, is_source boolean)))" [note: 'How drug should enter body | MedicationRouteCodeableConcept | fhir_path: MedicationRequest.dosageInstruction.route | fhir_type: CodeableConcept']
   dosageinstruction_route_text varchar [note: 'Plain text representation of the concept | fhir_path: MedicationRequest.dosageInstruction.route.text | fhir_type: string']
   dosageinstruction_maxdoseperadministration_value varchar [note: 'Numerical value (with implicit precision) | fhir_path: MedicationRequest.dosageInstruction.maxDosePerAdministration.value | fhir_type: decimal']
@@ -948,7 +948,7 @@ Table medicationstatement {
   meta_source varchar [note: 'Identifies where the resource comes from. | fhir_path: MedicationStatement.meta.source | fhir_type: uri']
   meta_last_updated timestamp_ntz [note: 'When the resource version last changed. | fhir_path: MedicationStatement.meta.lastUpdated | fhir_type: instant']
   status MedicationStatementStatusEnum [not null, note: 'active | completed | entered-in-error | intended | stopped | on-hold | unknown | not-taken | fhir_path: MedicationStatement.status | fhir_type: code | value_set: http://hl7.org/fhir/ValueSet/medication-statement-status']
-  medicationcodeableconcept "object(coding array(object(system varchar, code varchar, display varchar, is_source boolean)))" [not null, note: 'What medication was taken | CodeableConcept | fhir_path: MedicationStatement.medicationCodeableConcept | fhir_type: CodeableConcept']
+  medicationcodeableconcept "object(system varchar, code varchar)" [not null, note: 'What medication was taken | InternalConcept | fhir_path: MedicationStatement.medicationCodeableConcept | fhir_type: CodeableConcept']
   subject_id varchar [not null, note: 'Who is/was taking the medication | fhir_path: MedicationStatement.subject | fhir_type: Reference']
   context_id varchar [note: 'Encounter / Episode associated with MedicationStatement | fhir_path: MedicationStatement.context | fhir_type: Reference']
   effectivedatetime timestamp_ntz [note: 'The date/time or interval when the medication is/was/will be taken | fhir_path: MedicationStatement.effectiveDateTime | fhir_type: dateTime']
@@ -957,7 +957,7 @@ Table medicationstatement {
   dosage_text varchar [note: 'Free text dosage instructions e.g. SIG | fhir_path: MedicationStatement.dosage.text | fhir_type: string']
   dosage_patientinstruction varchar [note: 'Patient or consumer oriented instructions | fhir_path: MedicationStatement.dosage.patientInstruction | fhir_type: string']
   dosage_asneededboolean boolean [note: 'Take "as needed" (for x) | fhir_path: MedicationStatement.dosage.asNeededBoolean | fhir_type: boolean']
-  dosage_asneededcodeableconcept "object(coding array(object(system varchar, code varchar, display varchar, is_source boolean)))" [note: 'Take "as needed" (for x) | CodeableConcept | fhir_path: MedicationStatement.dosage.asNeededCodeableConcept | fhir_type: CodeableConcept']
+  dosage_asneededcodeableconcept "object(system varchar, code varchar)" [note: 'Take "as needed" (for x) | InternalConcept | fhir_path: MedicationStatement.dosage.asNeededCodeableConcept | fhir_type: CodeableConcept']
   dosage_route "object(coding array(object(system varchar, code varchar, display varchar, is_source boolean)))" [note: 'How drug should enter body | MedicationRouteCodeableConcept | fhir_path: MedicationStatement.dosage.route | fhir_type: CodeableConcept']
   dosage_route_text varchar [note: 'Plain text representation of the concept | fhir_path: MedicationStatement.dosage.route.text | fhir_type: string']
   dosage_maxdoseperadministration_value varchar [note: 'Numerical value (with implicit precision) | fhir_path: MedicationStatement.dosage.maxDosePerAdministration.value | fhir_type: decimal']
@@ -974,17 +974,17 @@ Table observation {
   meta_last_updated timestamp_ntz [note: 'When the resource version last changed. | fhir_path: Observation.meta.lastUpdated | fhir_type: instant']
   status ObservationStatusEnum [not null, note: 'registered | preliminary | final | amended + | fhir_path: Observation.status | fhir_type: code | value_set: http://hl7.org/fhir/ValueSet/observation-status']
   category "array(object(coding array(object(system varchar, code varchar, display varchar, is_source boolean))))" [note: 'Classification of type of observation | ObservationCategoryCodeableConcept[] - key: coding | fhir_path: Observation.category | fhir_type: CodeableConcept']
-  code "object(coding array(object(system varchar, code varchar, display varchar, is_source boolean)))" [not null, note: 'Type of observation (code / type) | CodeableConcept | fhir_path: Observation.code | fhir_type: CodeableConcept']
+  code "object(system varchar, code varchar)" [not null, note: 'Type of observation (code / type) | InternalConcept | fhir_path: Observation.code | fhir_type: CodeableConcept']
   subject_id varchar [note: 'Who and/or what the observation is about | fhir_path: Observation.subject | fhir_type: Reference']
   encounter_id varchar [note: 'Healthcare event during which this observation is made | fhir_path: Observation.encounter | fhir_type: Reference']
   specimen_id varchar [note: 'Specimen used for this observation | fhir_path: Observation.specimen | fhir_type: Reference']
   effectivedatetime timestamp_ntz [note: 'Clinically relevant time/time-period for observation | fhir_path: Observation.effectiveDateTime | fhir_type: dateTime']
   valuequantity "object(value varchar, comparator varchar, unit varchar, system varchar, code varchar)" [note: 'Actual result | ObservationValueQuantity | fhir_path: Observation.valueQuantity | fhir_type: Quantity']
-  valuecodeableconcept "object(coding array(object(system varchar, code varchar, display varchar, is_source boolean)))" [note: 'Actual result | CodeableConcept | fhir_path: Observation.valueCodeableConcept | fhir_type: CodeableConcept']
+  valuecodeableconcept "object(system varchar, code varchar)" [note: 'Actual result | InternalConcept | fhir_path: Observation.valueCodeableConcept | fhir_type: CodeableConcept']
   valuestring varchar [note: 'Actual result | fhir_path: Observation.valueString | fhir_type: string']
   referencerange_low_value varchar [note: 'Numerical value (with implicit precision) | fhir_path: Observation.referenceRange.low.value | fhir_type: decimal']
   referencerange_high_value varchar [note: 'Numerical value (with implicit precision) | fhir_path: Observation.referenceRange.high.value | fhir_type: decimal']
-  component "array(object(code object(coding array(object(system varchar, code varchar, display varchar, is_source boolean))), valuequantity object(value varchar, comparator varchar, unit varchar, system varchar, code varchar), valuecodeableconcept object(coding array(object(system varchar, code varchar, display varchar, is_source boolean)))))" [note: 'Component results | ObservationComponent[] - key: code | fhir_path: Observation.component | fhir_type: BackboneElement']
+  component "array(object(code object(system varchar, code varchar), valuequantity object(value varchar, comparator varchar, unit varchar, system varchar, code varchar), valuecodeableconcept object(system varchar, code varchar)))" [note: 'Component results | ObservationComponent[] - key: code | fhir_path: Observation.component | fhir_type: BackboneElement']
   note_text varchar [note: 'The annotation - text content (as markdown) | fhir_path: Observation.note.text | fhir_type: markdown']
 
   Note: 'One row per Observation resource.'
@@ -998,7 +998,7 @@ Table organization {
   identifier_odssitecode_value varchar [not null, note: 'The value that is unique | fhir_path: Organization.identifier:odsSiteCode.value | fhir_type: string']
   identifier "array(object(system varchar, value varchar))" [note: 'Identifies this organization across multiple systems | OrganizationIdentifier[] - key: system, value | fhir_path: Organization.identifier | fhir_type: Identifier']
   name varchar [note: 'Name used for the organization | fhir_path: Organization.name | fhir_type: string']
-  type "array(object(coding array(object(system varchar, code varchar, display varchar, is_source boolean))))" [note: 'Kind of organization | CodeableConcept[] - key: coding | fhir_path: Organization.type | fhir_type: CodeableConcept']
+  type "array(object(system varchar, code varchar))" [note: 'Kind of organization | InternalConcept[] - key: system, code | fhir_path: Organization.type | fhir_type: CodeableConcept']
   active boolean [note: 'Whether the organization\'s record is still in active use | fhir_path: Organization.active | fhir_type: boolean']
   partof_id varchar [note: 'The organization of which this organization forms a part | fhir_path: Organization.partOf | fhir_type: Reference']
 
@@ -1034,8 +1034,8 @@ Table procedure {
   encounter_id varchar [note: 'Encounter created as part of | fhir_path: Procedure.encounter | fhir_type: Reference']
   performeddatetime timestamp_ntz [note: 'When the procedure was performed | fhir_path: Procedure.performedDateTime | fhir_type: dateTime']
   performedperiod "object(start timestamp_ntz, end timestamp_ntz)" [note: 'When the procedure was performed | ProcedurePerformedPeriod | fhir_path: Procedure.performedPeriod | fhir_type: Period']
-  code "object(coding array(object(system varchar, code varchar, display varchar, is_source boolean)))" [note: 'Identification of the procedure | CodeableConcept | fhir_path: Procedure.code | fhir_type: CodeableConcept']
-  bodysite "array(object(coding array(object(system varchar, code varchar, display varchar, is_source boolean))))" [note: 'Target body sites | CodeableConcept[] - key: coding | fhir_path: Procedure.bodySite | fhir_type: CodeableConcept']
+  code "object(system varchar, code varchar)" [note: 'Identification of the procedure | InternalConcept | fhir_path: Procedure.code | fhir_type: CodeableConcept']
+  bodysite "array(object(system varchar, code varchar))" [note: 'Target body sites | InternalConcept[] - key: system, code | fhir_path: Procedure.bodySite | fhir_type: CodeableConcept']
   identifier "array(object(system varchar, value varchar))" [note: 'External Identifiers for this procedure | ProcedureIdentifier[] - key: system, value | fhir_path: Procedure.identifier | fhir_type: Identifier']
   note_text varchar [note: 'The annotation - text content (as markdown) | fhir_path: Procedure.note.text | fhir_type: markdown']
 
@@ -1047,14 +1047,14 @@ Table servicerequest {
   meta_source varchar [note: 'Identifies where the resource comes from. | fhir_path: ServiceRequest.meta.source | fhir_type: uri']
   meta_last_updated timestamp_ntz [note: 'When the resource version last changed. | fhir_path: ServiceRequest.meta.lastUpdated | fhir_type: instant']
   status RequestStatusEnum [not null, note: 'draft | active | on-hold | revoked | completed | entered-in-error | unknown | fhir_path: ServiceRequest.status | fhir_type: code | value_set: http://hl7.org/fhir/ValueSet/request-status']
-  code "object(coding array(object(system varchar, code varchar, display varchar, is_source boolean)))" [note: 'What is being requested/ordered | CodeableConcept | fhir_path: ServiceRequest.code | fhir_type: CodeableConcept']
+  code "object(system varchar, code varchar)" [note: 'What is being requested/ordered | InternalConcept | fhir_path: ServiceRequest.code | fhir_type: CodeableConcept']
   subject_id varchar [not null, note: 'Individual or Entity the service is ordered for | fhir_path: ServiceRequest.subject | fhir_type: Reference']
   encounter_id varchar [note: 'Encounter in which the request was created | fhir_path: ServiceRequest.encounter | fhir_type: Reference']
   authoredon timestamp_ntz [note: 'Date request signed | fhir_path: ServiceRequest.authoredOn | fhir_type: dateTime']
   occurrencedatetime timestamp_ntz [note: 'When service should occur | fhir_path: ServiceRequest.occurrenceDateTime | fhir_type: dateTime']
   occurrenceperiod "object(start timestamp_ntz, end timestamp_ntz)" [note: 'When service should occur | ServiceRequestOccurrencePeriod | fhir_path: ServiceRequest.occurrencePeriod | fhir_type: Period']
   identifier "array(object(system varchar, value varchar))" [note: 'Identifiers assigned to this order | ServiceRequestIdentifier[] - key: system, value | fhir_path: ServiceRequest.identifier | fhir_type: Identifier']
-  extension_sourceofservicerequest "object(coding array(object(system varchar, code varchar, display varchar, is_source boolean)))" [not null, note: 'A set of codes that describe the source of the service request. | CodeableConcept | fhir_path: ServiceRequest.extension:sourceOfServiceRequest | fhir_type: CodeableConcept']
+  extension_sourceofservicerequest "object(system varchar, code varchar)" [not null, note: 'A set of codes that describe the source of the service request. | InternalConcept | fhir_path: ServiceRequest.extension:sourceOfServiceRequest | fhir_type: CodeableConcept']
   note_text varchar [note: 'The annotation - text content (as markdown) | fhir_path: ServiceRequest.note.text | fhir_type: markdown']
 
   Note: 'One row per ServiceRequest resource.'
@@ -1065,17 +1065,35 @@ Table specimen {
   meta_source varchar [note: 'Identifies where the resource comes from. | fhir_path: Specimen.meta.source | fhir_type: uri']
   meta_last_updated timestamp_ntz [note: 'When the resource version last changed. | fhir_path: Specimen.meta.lastUpdated | fhir_type: instant']
   status SpecimenStatusEnum [note: 'available | unavailable | unsatisfactory | entered-in-error | fhir_path: Specimen.status | fhir_type: code | value_set: http://hl7.org/fhir/ValueSet/specimen-status']
-  type "object(coding array(object(system varchar, code varchar, display varchar, is_source boolean)))" [note: 'Kind of material that forms the specimen | CodeableConcept | fhir_path: Specimen.type | fhir_type: CodeableConcept']
+  type "object(system varchar, code varchar)" [note: 'Kind of material that forms the specimen | InternalConcept | fhir_path: Specimen.type | fhir_type: CodeableConcept']
   subject_id varchar [note: 'Where the specimen came from. This may be from patient(s), from a location (e.g., the source of an environmental sample), or a sampling of a substance or a device | fhir_path: Specimen.subject | fhir_type: Reference']
   collection_collecteddatetime timestamp_ntz [note: 'Collection time | fhir_path: Specimen.collection.collectedDateTime | fhir_type: dateTime']
   collection_collectedperiod "object(start timestamp_ntz, end timestamp_ntz)" [note: 'Collection time | SpecimenCollectionCollectedPeriod | fhir_path: Specimen.collection.collectedPeriod | fhir_type: Period']
   receivedtime timestamp_ntz [note: 'The time when specimen was received for processing | fhir_path: Specimen.receivedTime | fhir_type: dateTime']
-  collection_bodysite "object(coding array(object(system varchar, code varchar, display varchar, is_source boolean)))" [note: 'Anatomical collection site | CodeableConcept | fhir_path: Specimen.collection.bodySite | fhir_type: CodeableConcept']
+  collection_bodysite "object(system varchar, code varchar)" [note: 'Anatomical collection site | InternalConcept | fhir_path: Specimen.collection.bodySite | fhir_type: CodeableConcept']
   identifier "array(object(system varchar, value varchar))" [note: 'External Identifier | SpecimenIdentifier[] - key: system, value | fhir_path: Specimen.identifier | fhir_type: Identifier']
   accessionidentifier_value varchar [note: 'The value that is unique | fhir_path: Specimen.accessionIdentifier.value | fhir_type: string']
   note_text varchar [note: 'The annotation - text content (as markdown) | fhir_path: Specimen.note.text | fhir_type: markdown']
 
   Note: 'One row per Specimen resource.'
+}
+
+Table observation_microbiology {
+  id varchar [pk, note: 'Surrogate key for isolate | fhir_path: Observation.id | fhir_type: id']
+  meta_source varchar [note: 'Identifies where this extension row comes from. | fhir_path: Observation.meta.source | fhir_type: uri']
+  meta_last_updated timestamp_ntz [note: 'When the extension row last changed. | fhir_path: Observation.meta.lastUpdated | fhir_type: instant']
+  observation_id varchar [not null, note: 'Parent culture or microbiology test Observation. When emitting FHIR, the parent Observation.hasMember references this isolate Observation id. | fhir_path: Observation.hasMember | fhir_type: Reference']
+  isolate_number number [note: 'Source isolate identifier or sequence within the parent culture, for example 1 or 2.']
+  organism "object(system varchar, code varchar)" [not null, note: 'Organism - coding. system is a urn:uclh:<source system>:<source column> namespace. | InternalConcept | fhir_path: Observation.valueCodeableConcept.coding | fhir_type: InternalConcept']
+  organism_display varchar [note: 'organism display name | fhir_path: Observation.valueCodeableConcept.coding.display | fhir_type: string']
+  value_quantity number [note: 'numeric quantity | fhir_path: Observation.valueQuantity.value | fhir_type: decimal']
+  value_comparitor QuantityComparatorEnum [note: 'from >,<,>=,<= | fhir_path: Observation.valueQuantity.comparator | fhir_type: code | value_set: http://hl7.org/fhir/ValueSet/quantity-comparator']
+  value_unit varchar [note: 'units | fhir_path: Observation.valueQuantity.unit | fhir_type: string']
+  value_code varchar [note: '?code for value | fhir_path: Observation.valueQuantity.code | fhir_type: code']
+  reported_datetime timestamp_ntz [note: 'Datetime of isolate reporting. | fhir_path: Observation.issued | fhir_type: instant']
+  susceptibilities "array(object(antimicrobial object(system varchar, code varchar), interpretation object(system varchar, code varchar), effectivedatetime timestamp_ntz))" [note: 'Antimicrobial susceptibility results for this isolate. antimicrobial identifies the drug; interpretation carries S, I, R, NS or SDD; effectivedatetime is when the susceptibility result was clinically effective or determined. antimicrobial.system and interpretation.system are urn:uclh:<source system>:<source column> namespaces. | ObservationMicrobiologySusceptibility[] - key: antimicrobial | fhir_path: Observation.hasMember | fhir_type: BackboneElement']
+
+  Note: '1:* extension of an isolate Observation. Grain: one row per identified isolate or species under a parent microbiology test.'
 }
 
 // --- Relationships (CONVENTIONS.md §2, §10) ---------------------------
@@ -1117,3 +1135,4 @@ Ref: procedure.encounter_id > encounter.id
 Ref: servicerequest.subject_id > patient.id
 Ref: servicerequest.encounter_id > encounter.id
 Ref: specimen.subject_id > patient.id
+Ref: observation_microbiology.observation_id > observation.id

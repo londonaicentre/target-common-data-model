@@ -58,6 +58,19 @@ def ann(el, key):
     return None
 
 
+def spec_paths() -> list[Path]:
+    """Every resource schema: generated ones in cdm/, then hand-authored
+    extension tables in cdm/extensions/ (CONVENTIONS.md "Extension tables")."""
+    generated = sorted(p for p in CDM.glob("*.yaml") if p.stem.lower() not in NON_RESOURCE)
+    return generated + sorted((CDM / "extensions").glob("*.yaml"))
+
+
+def table_name(sv: SchemaView, cls_name: str) -> str:
+    """The table a class becomes: its `table_name` annotation, else its name lowercased."""
+    name = ann(sv.get_class(cls_name), "table_name")
+    return str(name) if name else cls_name.lower()
+
+
 def one_line(text):
     return " ".join((text or "").split())
 
@@ -187,6 +200,7 @@ def collect(sv: SchemaView, cls_name: str, enums, classes) -> dict:
     cls = sv.get_class(cls_name)
     return {
         "name": cls_name,
+        "table": table_name(sv, cls_name),
         "description": one_line(cls.description),
         "columns": columns,
         "refs": refs,
@@ -243,7 +257,7 @@ def render_dbml(entities: list[dict], enums: list[dict]) -> str:
         lines.append("")
 
     for ent in entities:
-        lines.append(f"Table {ent['name'].lower()} {{")
+        lines.append(f"Table {ent['table']} {{")
         for col in ent["columns"]:
             settings = list(col["settings"])
             if col["note"]:
@@ -260,7 +274,7 @@ def render_dbml(entities: list[dict], enums: list[dict]) -> str:
     lines.append("")
     for ent in entities:
         for col, target, _ in ent["refs"]:
-            lines.append(f"Ref: {ent['name'].lower()}.{col} > {target.lower()}.id")
+            lines.append(f"Ref: {ent['table']}.{col} > {target.lower()}.id")
     lines.append("")
 
     return "\n".join(lines)
@@ -269,7 +283,7 @@ def render_dbml(entities: list[dict], enums: list[dict]) -> str:
 def main(outdir: Path) -> None:
     entities, used_enums = [], set()
 
-    for spec_path in sorted(p for p in CDM.glob("*.yaml") if p.stem.lower() not in NON_RESOURCE):
+    for spec_path in spec_paths():
         sv = SchemaView(str(spec_path))
         enums = set(sv.all_enums())
         classes = set(sv.all_classes())
