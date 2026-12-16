@@ -89,14 +89,14 @@ classes:
           fhir_path: Location.name
           fhir_type: string
       type:
-        range: CodeableConcept
+        range: InternalConcept
         multivalued: true
         inlined_as_list: true
         description: Type of function performed
         annotations:
           fhir_path: Location.type
           fhir_type: CodeableConcept
-          key_fields: coding
+          key_fields: system, code
       physicaltype:
         range: LocationPhysicalTypeCodeableConcept
         description: Physical form of the location

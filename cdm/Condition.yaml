@@ -107,7 +107,7 @@ classes:
           fhir_type: CodeableConcept
           key_fields: coding
       code:
-        range: CodeableConcept
+        range: InternalConcept
         description: Identification of the condition, problem or diagnosis
         annotations:
           fhir_path: Condition.code

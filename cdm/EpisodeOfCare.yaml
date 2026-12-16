@@ -118,14 +118,14 @@ classes:
           fhir_path: EpisodeOfCare.period
           fhir_type: Period
       type:
-        range: CodeableConcept
+        range: InternalConcept
         multivalued: true
         inlined_as_list: true
         description: Type/class  - e.g. specialist referral, disease management
         annotations:
           fhir_path: EpisodeOfCare.type
           fhir_type: CodeableConcept
-          key_fields: coding
+          key_fields: system, code
       identifier:
         range: EpisodeOfCareIdentifier
         multivalued: true

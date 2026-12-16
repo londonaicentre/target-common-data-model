@@ -34,10 +34,9 @@ include:
 
   # E.g. inpatient ward, theatre, ICU; 0..* as a can carry more than one
   # type.
-  # type  array [ { coding: [ {system: string, code: string,
-  #                            display: string, is_source: boolean} ] } ]
+  # type  array [ {system: string, code: string} ]
   Location.type:
-    key: [coding]
+    key: [system, code]
     exclude:
       Location.type.text: >
         rendered term; the coding carries the meaning

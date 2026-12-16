@@ -95,7 +95,7 @@ classes:
           binding_strength: required
           binding_source: fhir
       code:
-        range: CodeableConcept
+        range: InternalConcept
         description: What is being requested/ordered
         annotations:
           fhir_path: ServiceRequest.code
@@ -145,7 +145,7 @@ classes:
           fhir_type: Identifier
           key_fields: system, value
       extension_sourceofservicerequest:
-        range: CodeableConcept
+        range: InternalConcept
         required: true
         description: A set of codes that describe the source of the service request.
         annotations:

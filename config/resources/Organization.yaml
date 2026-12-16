@@ -46,10 +46,9 @@ include:
 
   # E.g. Trust vs practice vs department; 0..* as an organisation can carry
   # more than one type.
-  # type  array [ { coding: [ {system: string, code: string, display: string,
-  #                            is_source: boolean} ] } ]
+  # type  array [ {system: string, code: string} ]
   Organization.type:
-    key: [coding]
+    key: [system, code]
     exclude:
       Organization.type.text: >
         rendered term; the coding carries the meaning

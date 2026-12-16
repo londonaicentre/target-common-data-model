@@ -227,7 +227,7 @@ classes:
           binding_strength: required
           binding_source: fhir
       medicationcodeableconcept:
-        range: CodeableConcept
+        range: InternalConcept
         required: true
         description: What was administered
         annotations:

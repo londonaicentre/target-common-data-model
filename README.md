@@ -23,8 +23,8 @@ build/    an opinion-free cache of FHIR: structure, which vocabulary
           |  stage 2   scripts/generate_linkml.py
           |            apply the whitelist in config/resources/
           v
-cdm/<Resource>.yaml   LinkML, plus cdm/enums.yaml and the shared
-                      Coding/CodeableConcept classes in cdm/datatypes.yaml
+cdm/<Resource>.yaml   LinkML, plus cdm/enums.yaml and the shared Coding/
+                      CodeableConcept/InternalConcept classes in cdm/datatypes.yaml
 ```
 
 A schema exists for a resource only where `config/resources/<Resource>.yaml` exists.
@@ -75,7 +75,11 @@ uv run scripts/generate_linkml.py    # stage 2 -> cdm/
 uv run scripts/generate_dbt_seeds.py # -> dbt_metadata/seeds/mapping/
 uv run scripts/generate_dbt_yaml.py  # -> dbt_metadata/models/gold/
 uv run scripts/generate_erd.py       # -> docs/
+uv run scripts/generate_sqlmesh.py   # -> sqlmesh_metadata/models/gold/ (Python contracts)
+uv run scripts/generate_sqlmesh_sql.py sqlmesh_metadata/models/gold/<model>.py   # -> SQL MODEL (...) block
 ```
+
+Hand-authored extension tables (grains no FHIR profile defines, such as `observation_microbiology`) live in `cdm/extensions/` and flow through the same generators - see CONVENTIONS.md *Extension tables*.
 
 ### Add a new resource
 

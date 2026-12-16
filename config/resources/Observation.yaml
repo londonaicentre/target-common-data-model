@@ -38,10 +38,9 @@ include:
 
   # --- What was measured --------------------------------------------------
 
-  # What was measured. Source code plus mapped equivalents added downstream;
-  # `is_source` true on the original
-  # code  struct { coding: [ {system: string, code: string, display: string,
-  #                          is_source: boolean} ] }
+  # What was measured. The source code; mapped equivalents come from the
+  # concept map.
+  # code  struct {system: string, code: string}
   Observation.code:
     exclude:
       Observation.code.text: >
@@ -80,8 +79,7 @@ include:
       Observation.valueQuantity.comparator: default
 
   # Categorical results.
-  # valuecodeableconcept  struct { coding: [ {system: string, code: string,
-  #                                display: string, is_source: boolean} ] }
+  # valuecodeableconcept  struct {system: string, code: string}
   Observation.valueCodeableConcept:
     exclude:
       Observation.valueCodeableConcept.text: >
@@ -104,14 +102,11 @@ include:
   # Multi-part results - systolic and diastolic are two components of one
   # blood pressure. A 'blood pressure' observation would include a SBP and DBP
   # reading in this array.
-  # component  array [ {code: { coding: [ {system: string, code: string,
-  #                              display: string, is_source: boolean} ] },
+  # component  array [ {code: {system: string, code: string},
   #                     valuequantity: {value: float, comparator: string
   #                              (enum QuantityComparatorEnum), unit: string,
   #                              system: string, code: string},
-  #                     valuecodeableconcept: { coding: [ {system: string,
-  #                              code: string, display: string,
-  #                              is_source: boolean} ] }} ]
+  #                     valuecodeableconcept: {system: string, code: string}} ]
   Observation.component:
     key: [code]
     bindings:

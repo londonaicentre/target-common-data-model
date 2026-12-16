@@ -81,10 +81,9 @@ include:
 
   # --- The fact -----------------------------------
 
-  # What the condition is. Source coding plus other mappings
-  # added downstream; `is_source` true on the original.
-  # code  struct { coding: [ {system: string, code: string, display: string,
-  #                          is_source: boolean} ] }
+  # What the condition is. The source coding; other mappings come from the
+  # concept map.
+  # code  struct {system: string, code: string}
   Condition.code:
     exclude:
       Condition.code.text: >

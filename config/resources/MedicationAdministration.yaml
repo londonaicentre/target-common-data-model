@@ -22,11 +22,10 @@ include:
 
   # --- What was given -----------------------------------------------------
 
-  # The drug. Source dm+d coding plus standard-vocabulary codings added
-  # downstream; `is_source` true on the original.
+  # The drug. The source dm+d coding; standard codings come from the
+  # concept map.
   # medicationcodeableconcept
-  #     struct { coding: [ {system: string, code: string, display: string,
-  #                          is_source: boolean} ] }
+  #     struct {system: string, code: string}
   MedicationAdministration.medicationCodeableConcept:
     exclude:
       MedicationAdministration.medicationCodeableConcept.text: >

@@ -33,10 +33,9 @@ include:
       ImagingStudy.modality.code: ImagingModalityEnum
 
   # Any procedures performed during the study
-  # procedurecode  array [ { coding: [ {system: string, code: string,
-  #                            display: string, is_source: boolean} ] } ]
+  # procedurecode  array [ {system: string, code: string} ]
   ImagingStudy.procedureCode:
-    key: [coding]
+    key: [system, code]
     exclude:
       ImagingStudy.procedureCode.text: >
         rendered term; the coding carries the meaning

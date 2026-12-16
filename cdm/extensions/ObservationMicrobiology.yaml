@@ -1,0 +1,153 @@
+# HAND-AUTHORED - not generated. Source of truth for gold.observation_microbiology.
+#
+# An extension table (CONVENTIONS.md "Extension tables"): a CDM grain that no
+# FHIR profile defines, so it cannot come from a config/resources whitelist.
+# It is read by the same downstream generators as the generated schemas in
+# cdm/, so the SQLMesh contract, the SQL MODEL block, the dbt contract and the
+# ERD all follow from this file:
+#
+#   uv run scripts/generate_sqlmesh.py       -> sqlmesh_metadata/models/gold/observation_microbiology.py
+#   uv run scripts/generate_sqlmesh_sql.py   -> MODEL (...) block
+#   uv run scripts/generate_dbt_yaml.py      -> dbt_metadata/models/gold/observation_microbiology/
+#   uv run scripts/generate_erd.py           -> docs/erd.dbml
+#
+# Design notes: docs/microbiology_erd.dbml, flat_fhir_modelling.md.
+id: https://cdm.aicentre.co.uk/observation_microbiology
+name: observation_microbiology
+description: Microbiology isolate extension of Observation. Grain - one row per identified isolate or
+  species under a parent microbiology test.
+annotations:
+  grain: one_row_per_isolate
+prefixes:
+  linkml: https://w3id.org/linkml/
+  aiccdm: https://cdm.aicentre.co.uk/
+default_prefix: aiccdm
+imports:
+- linkml:types
+- ../enums
+- ../datatypes
+- ../Observation
+default_range: string
+classes:
+  ObservationMicrobiologySusceptibility:
+    description: One antimicrobial susceptibility result for an isolate.
+    annotations:
+      fhir_path: Observation.hasMember
+    attributes:
+      antimicrobial:
+        range: InternalConcept
+        description: The antimicrobial tested.
+        annotations:
+          fhir_path: Observation.code
+          fhir_type: InternalConcept
+          key_fields: system, code
+      interpretation:
+        range: InternalConcept
+        description: S, I, R, NS or SDD.
+        annotations:
+          fhir_path: Observation.interpretation
+          fhir_type: InternalConcept
+          key_fields: system, code
+      effectivedatetime:
+        range: datetime
+        description: When the susceptibility result was clinically effective or determined.
+        annotations:
+          fhir_path: Observation.effectiveDateTime
+          fhir_type: dateTime
+  ObservationMicrobiology:
+    description: '1:* extension of an isolate Observation. Grain: one row per identified isolate or
+      species under a parent microbiology test.'
+    annotations:
+      fhir_path: Observation
+      table_name: observation_microbiology
+    attributes:
+      id:
+        range: string
+        identifier: true
+        description: Surrogate key for isolate
+        annotations:
+          fhir_path: Observation.id
+          fhir_type: id
+      meta_source:
+        range: uri
+        description: Identifies where this extension row comes from.
+        annotations:
+          fhir_path: Observation.meta.source
+          fhir_type: uri
+      meta_last_updated:
+        range: datetime
+        description: When the extension row last changed.
+        annotations:
+          fhir_path: Observation.meta.lastUpdated
+          fhir_type: instant
+      observation_id:
+        range: Observation
+        required: true
+        inlined: false
+        description: Parent culture or microbiology test Observation. When emitting FHIR, the parent
+          Observation.hasMember references this isolate Observation id.
+        annotations:
+          fhir_path: Observation.hasMember
+          fhir_type: Reference
+          fk_target: Observation
+      isolate_number:
+        range: integer
+        description: Source isolate identifier or sequence within the parent culture, for example 1
+          or 2.
+      organism:
+        range: InternalConcept
+        required: true
+        description: 'Organism - coding. system is a urn:uclh:<source system>:<source column> namespace.'
+        annotations:
+          fhir_path: Observation.valueCodeableConcept.coding
+          fhir_type: InternalConcept
+          key_fields: system, code
+      organism_display:
+        range: string
+        description: organism display name
+        annotations:
+          fhir_path: Observation.valueCodeableConcept.coding.display
+          fhir_type: string
+      value_quantity:
+        range: decimal
+        description: numeric quantity
+        annotations:
+          fhir_path: Observation.valueQuantity.value
+          fhir_type: decimal
+      value_comparitor:
+        range: QuantityComparatorEnum
+        description: from >,<,>=,<=
+        annotations:
+          fhir_path: Observation.valueQuantity.comparator
+          fhir_type: code
+          value_set: http://hl7.org/fhir/ValueSet/quantity-comparator
+      value_unit:
+        range: string
+        description: units
+        annotations:
+          fhir_path: Observation.valueQuantity.unit
+          fhir_type: string
+      value_code:
+        range: string
+        description: ?code for value
+        annotations:
+          fhir_path: Observation.valueQuantity.code
+          fhir_type: code
+      reported_datetime:
+        range: datetime
+        description: Datetime of isolate reporting.
+        annotations:
+          fhir_path: Observation.issued
+          fhir_type: instant
+      susceptibilities:
+        range: ObservationMicrobiologySusceptibility
+        multivalued: true
+        inlined_as_list: true
+        description: 'Antimicrobial susceptibility results for this isolate. antimicrobial identifies
+          the drug; interpretation carries S, I, R, NS or SDD; effectivedatetime is when the susceptibility
+          result was clinically effective or determined. antimicrobial.system and interpretation.system
+          are urn:uclh:<source system>:<source column> namespaces.'
+        annotations:
+          fhir_path: Observation.hasMember
+          fhir_type: BackboneElement
+          key_fields: antimicrobial

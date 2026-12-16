@@ -24,7 +24,8 @@ The pipeline, per resource:
 
 Every Coding and CodeableConcept in its standard shape is emitted once, in
 cdm/datatypes.yaml, rather than as a class per path; a bound one is a subclass
-named after its vocabulary (CONVENTIONS.md §4).
+named after its vocabulary. An unbound CodeableConcept is an InternalConcept,
+the source {system, code} alone (CONVENTIONS.md §4).
 
 Bindings are declared, never inferred (CONVENTIONS.md "How bindings work"). A
 config names the field carrying the bare `code` and says where its vocabulary
@@ -635,6 +636,11 @@ class ResourceSchema:
 #       AdmitSourceCoding             code: AdmitSourceEnum
 #     CodeableConcept                 {coding [Coding]}
 #       AdmitSourceCodeableConcept    coding: [AdmitSourceCoding]
+#     InternalConcept                 {system, code}
+#
+# A CodeableConcept with no enum behind it is an InternalConcept: only the
+# source system's own coding, as a key into the concept map, which carries
+# any standard codings (§4).
 #
 # Anything else - a CodeableConcept that keeps `.text`, a Coding with a child
 # excluded - is not the shared structure, and keeps a class named by path.
@@ -642,6 +648,7 @@ class ResourceSchema:
 
 CODING = "Coding"
 CODEABLE_CONCEPT = "CodeableConcept"
+INTERNAL_CONCEPT = "InternalConcept"
 
 # The standard Coding: FHIR's children less the global exclusions (§1), plus
 # `is_source` (§6). `code` is absent because its range is where a binding
@@ -662,6 +669,7 @@ class SharedTypes:
         # descriptions the shared class takes.
         self._coding: ObjectClass | None = None
         self._concept: ObjectClass | None = None
+        self._internal = False
         # Bound subclasses by vocabulary stem, each with the binding it narrows
         # `code` to. A concept subclass exists only where one was adopted.
         self._bound_codings: dict[str, BindingInfo] = {}
@@ -717,8 +725,18 @@ class SharedTypes:
         if coding.required or not coding.multivalued:
             return None
         if coding.range == CODING:
-            self._concept = self._concept or cls
-            return CODEABLE_CONCEPT
+            # Unbound: the source coding's system and code, and nothing else.
+            cls.slots = [
+                Slot(
+                    name=name,
+                    range=CODING_RANGES.get(name, "string"),
+                    fhir_path=f"{coding.fhir_path}.{name}",
+                    fhir_type="uri" if name == "system" else "code",
+                )
+                for name in ("system", "code")
+            ]
+            self._internal = True
+            return INTERNAL_CONCEPT
         stem = coding.range.removesuffix(CODING)
         if stem not in self._bound_codings:
             return None
@@ -733,6 +751,8 @@ class SharedTypes:
             out.add(CODING)
         if self._concept:
             out.add(CODEABLE_CONCEPT)
+        if self._internal:
+            out.add(INTERNAL_CONCEPT)
         return out
 
     def render(self) -> str:
@@ -750,6 +770,33 @@ class SharedTypes:
                 "terminology.",
                 self._concept,
             )
+        if self._internal:
+            classes[INTERNAL_CONCEPT] = {
+                "description": (
+                    "A concept carried as the source system's own coding alone. "
+                    "Standard codings are joined on {system, code} through the "
+                    "concept map rather than held here."
+                ),
+                "annotations": {"fhir_path": CODEABLE_CONCEPT},
+                "attributes": {
+                    "system": {
+                        "range": "uri",
+                        "description": "Identity of the source terminology system",
+                        "annotations": {
+                            "fhir_path": f"{CODEABLE_CONCEPT}.coding.system",
+                            "fhir_type": "uri",
+                        },
+                    },
+                    "code": {
+                        "range": "string",
+                        "description": "Source code, in the syntax defined by the system",
+                        "annotations": {
+                            "fhir_path": f"{CODEABLE_CONCEPT}.coding.code",
+                            "fhir_type": "code",
+                        },
+                    },
+                },
+            }
         for stem in sorted(self._bound_codings):
             binding = self._bound_codings[stem]
             classes[f"{stem}{CODING}"] = {
@@ -778,8 +825,9 @@ class SharedTypes:
             "name": "datatypes",
             "description": (
                 "FHIR datatypes shared by every FlatFHIR resource schema: the "
-                "standard Coding and CodeableConcept, and a subclass of each per "
-                "vocabulary a `code` is bound to."
+                "standard Coding and CodeableConcept, a subclass of each per "
+                "vocabulary a `code` is bound to, and InternalConcept for an "
+                "unbound concept."
             ),
             "prefixes": dict(SCHEMA_PREFIXES),
             "default_prefix": SCHEMA_DEFAULT_PREFIX,
@@ -790,8 +838,8 @@ class SharedTypes:
         header = (
             "# AUTO-GENERATED by scripts/generate_linkml.py - DO NOT EDIT.\n"
             "#\n"
-            "# The Coding and CodeableConcept classes shared by the resource\n"
-            "# schemas, which import this file (CONVENTIONS.md §4).\n"
+            "# The Coding, CodeableConcept and InternalConcept classes shared by\n"
+            "# the resource schemas, which import this file (CONVENTIONS.md §4).\n"
             "#\n"
             "# Regenerate with:  uv run scripts/generate_linkml.py\n"
         )

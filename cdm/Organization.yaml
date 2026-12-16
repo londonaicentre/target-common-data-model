@@ -95,14 +95,14 @@ classes:
           fhir_path: Organization.name
           fhir_type: string
       type:
-        range: CodeableConcept
+        range: InternalConcept
         multivalued: true
         inlined_as_list: true
         description: Kind of organization
         annotations:
           fhir_path: Organization.type
           fhir_type: CodeableConcept
-          key_fields: coding
+          key_fields: system, code
       active:
         range: boolean
         description: Whether the organization's record is still in active use

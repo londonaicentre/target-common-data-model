@@ -21,11 +21,9 @@ include:
 
   # --- What was collected -------------------------------------------------
 
-  # E.g. Blood culture, urine, wound swab, CSF. Source coding plus
-  # standard-vocabulary codings added downstream; `is_source` true on the
-  # original.
-  # type  struct { coding: [ {system: string, code: string, display: string,
-  #                          is_source: boolean} ] }
+  # E.g. Blood culture, urine, wound swab, CSF. The source coding; standard
+  # codings come from the concept map.
+  # type  struct {system: string, code: string}
   Specimen.type:
     exclude:
       Specimen.type.text: >
@@ -52,8 +50,7 @@ include:
   # --- Where from ---------------------------------------------------------
 
   # Body site the specimen came from
-  # collection_bodysite  struct { coding: [ {system: string, code: string,
-  #                                display: string, is_source: boolean} ] }
+  # collection_bodysite  struct {system: string, code: string}
   Specimen.collection.bodySite:
     exclude:
       Specimen.collection.bodySite.text: >
